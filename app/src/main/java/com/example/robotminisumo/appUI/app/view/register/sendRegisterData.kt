@@ -6,7 +6,7 @@ import java.net.URL
 fun sendRegisterData(name: String, email: String, password: String, onResult: (String) -> Unit) {
     Thread {
         try {
-            val url = URL("http://192.168.0.31/robotminisumo/register.php") //internet UCAD Alumnos
+            val url = URL("http://172.20.0.177/robotminisumo/register.php")
             val connection = url.openConnection() as HttpURLConnection
             connection.requestMethod = "POST"
             connection.doOutput = true

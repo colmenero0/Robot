@@ -1,5 +1,4 @@
-package com.example.robotminisumo.appUI.app.view.autonomo
-
+// AutonomoView.kt
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -16,14 +15,12 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.robotminisumo.R
 import com.example.robotminisumo.appUI.navigation.AppsView
+import com.example.robotminisumo.bluetooth.BluetoothSocketManager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AutonomoView(
-    navController: NavController? = null,
-    onRoutine1Click: () -> Unit = {},
-    onRoutine2Click: () -> Unit = {},
-    onRoutine3Click: () -> Unit = {}
+    navController: NavController? = null
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
@@ -64,26 +61,31 @@ fun AutonomoView(
                     modifier = Modifier
                         .fillMaxWidth(0.6f)
                 ) {
+                    // Botón Rutina Lucha (comando '1')
                     Button(
-                        onClick = onRoutine1Click,
+                        onClick = { BluetoothSocketManager.sendCommand("1") },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(50.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color.White)
                     ) {
-                        Text("Rutina 1", color = Color.Black)
+                        Text("Lucha", color = Color.Black)
                     }
+
+                    // Botón Rutina Evade (comando '2')
                     Button(
-                        onClick = onRoutine2Click,
+                        onClick = { BluetoothSocketManager.sendCommand("2") },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(50.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color.White)
                     ) {
-                        Text("Rutina 2", color = Color.Black)
+                        Text("Evade", color = Color.Black)
                     }
+
+                    // Botón Rutina 3 (comando '3')
                     Button(
-                        onClick = onRoutine3Click,
+                        onClick = { BluetoothSocketManager.sendCommand("3") },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(50.dp),
@@ -96,6 +98,7 @@ fun AutonomoView(
         }
     }
 }
+
 @Preview(showBackground = true, name = "X990", device = "spec:width=360dp,height=640dp,dpi=320")
 @Composable
 fun AutonomoViewPreview() {

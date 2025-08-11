@@ -25,7 +25,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.robotminisumo.R
+import com.example.robotminisumo.appUI.app.view.login.SplashMini
 import com.example.robotminisumo.appUI.navigation.AppsView
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,21 +39,37 @@ fun RegisterView(navController: NavController?) {
     var passwordVisible by remember { mutableStateOf(false) }
     var confirmPasswordVisible by remember { mutableStateOf(false) }
     var showMessage by remember { mutableStateOf("") }
+    var showSplashOnBack by remember { mutableStateOf(false) }
+
     val passwordsMatch = password == confirmPassword
     val isFormValid = name.isNotBlank() && email.isNotBlank() && passwordsMatch && password.isNotBlank()
     val focusManager = LocalFocusManager.current
     val emailFocusRequester = remember { FocusRequester() }
     val passwordFocusRequester = remember { FocusRequester() }
     val confirmPasswordFocusRequester = remember { FocusRequester() }
+
+    if (showSplashOnBack) {
+        SplashMini()
+        LaunchedEffect(Unit) {
+            delay(1500L)
+            navController?.navigate(AppsView.LoginView.name) {
+                popUpTo(AppsView.RegisterView.name) { inclusive = true }
+            }
+            showSplashOnBack = false
+        }
+        return
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
-            painter = painterResource(id = R.drawable.fondo_registro),
+            painter = painterResource(id = R.drawable.registroimagen),
             contentDescription = "Fondo de Registro",
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
         )
+
         IconButton(
-            onClick = { navController?.navigate(AppsView.LoginView.name) },
+            onClick = { showSplashOnBack = true },
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .padding(16.dp)
@@ -62,13 +80,15 @@ fun RegisterView(navController: NavController?) {
                 tint = Color.White
             )
         }
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(24.dp),
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Spacer(modifier = Modifier.height(80.dp))
             Text(
                 "Registro de usuario",
                 style = MaterialTheme.typography.headlineMedium,
@@ -184,10 +204,10 @@ fun RegisterView(navController: NavController?) {
                     .focusRequester(confirmPasswordFocusRequester),
                 colors = TextFieldDefaults.outlinedTextFieldColors(
                     containerColor = Color.White,
-                    focusedBorderColor = Color.Black,
+                    focusedBorderColor = Color.White,
                     unfocusedBorderColor = Color.Gray,
-                    cursorColor = Color.Black,
-                    focusedLabelColor = Color.Black,
+                    cursorColor = Color.White,
+                    focusedLabelColor = Color.White,
                     unfocusedLabelColor = Color.Gray
                 ),
                 textStyle = TextStyle(color = Color.Black)
@@ -201,17 +221,18 @@ fun RegisterView(navController: NavController?) {
                 },
                 enabled = isFormValid,
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Black)
+                colors = ButtonDefaults.buttonColors(containerColor = Color.White)
             ) {
-                Text("Registrarse", color = Color.White)
+                Text("Registrarse", color = Color.Black)
             }
             if (showMessage.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(16.dp))
-                Text(showMessage, color = Color.Black)
+                Text(showMessage, color = Color.White)
             }
         }
     }
 }
+
 @Preview(showBackground = true, name = "X990", device = "spec:width=360dp,height=640dp,dpi=320")
 @Composable
 fun RegisterViewPreview() {

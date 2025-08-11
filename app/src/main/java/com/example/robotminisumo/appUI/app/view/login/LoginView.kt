@@ -2,8 +2,9 @@ package com.example.robotminisumo.appUI.app.view.login
 
 import Biometricos
 import android.content.Context
-import androidx.fragment.app.FragmentActivity  // <-- Import correcto
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -16,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -24,19 +26,26 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.*
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.fragment.app.FragmentActivity
 import androidx.navigation.NavController
 import com.example.robotminisumo.R
 import com.example.robotminisumo.appUI.navigation.AppsView
+import kotlinx.coroutines.delay
 import loginUser
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LoginView(navController: NavController?, activity: FragmentActivity) {  // <-- activity no nullable
+fun LoginView(navController: NavController?, activity: FragmentActivity) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     var loginResult by remember { mutableStateOf("") }
+
+    var showSplashAfterLogin by remember { mutableStateOf(false) }
+    var showSplashForRecovery by remember { mutableStateOf(false) }
+    var showSplashForRegister by remember { mutableStateOf(false) }
 
     val focusManager = LocalFocusManager.current
     val passwordFocusRequester = remember { FocusRequester() }
@@ -45,20 +54,58 @@ fun LoginView(navController: NavController?, activity: FragmentActivity) {  // <
     val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
     val savedEmail = prefs.getString("user_email", null)
 
-    // Asignar email guardado cuando carga la pantalla
+    val biometricos = remember(activity) {
+        Biometricos(activity)
+    }
+
+    if (showSplashAfterLogin) {
+        SplashMini()
+        LaunchedEffect(Unit) {
+            delay(1500L)
+            navController?.navigate(AppsView.MenuView.name) {
+                popUpTo(AppsView.LoginView.name) { inclusive = true }
+                launchSingleTop = true
+            }
+            showSplashAfterLogin = false
+        }
+        return
+    }
+
+    if (showSplashForRecovery) {
+        SplashMini()
+        LaunchedEffect(Unit) {
+            delay(1500L)
+            navController?.navigate(AppsView.RecuperarContraseñaView.name) {
+                popUpTo(AppsView.LoginView.name) { inclusive = true }
+                launchSingleTop = true
+            }
+            showSplashForRecovery = false
+        }
+        return
+    }
+
+    if (showSplashForRegister) {
+        SplashMini()
+        LaunchedEffect(Unit) {
+            delay(1500L)
+            navController?.navigate(AppsView.RegisterView.name) {
+                popUpTo(AppsView.LoginView.name) { inclusive = true }
+                launchSingleTop = true
+            }
+            showSplashForRegister = false
+        }
+        return
+    }
+
     LaunchedEffect(Unit) {
         savedEmail?.let {
             email = it
         }
     }
 
-    val biometricos = remember(activity) {
-        Biometricos(activity)
-    }
-
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
-            painter = painterResource(id = R.drawable.fondo_login),
+            painter = painterResource(id = R.drawable.fondologin1),
             contentDescription = "Fondo de pantalla",
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
@@ -91,9 +138,7 @@ fun LoginView(navController: NavController?, activity: FragmentActivity) {  // <
                     imeAction = ImeAction.Next
                 ),
                 keyboardActions = KeyboardActions(
-                    onNext = {
-                        passwordFocusRequester.requestFocus()
-                    }
+                    onNext = { passwordFocusRequester.requestFocus() }
                 ),
                 modifier = Modifier.fillMaxWidth(),
                 colors = TextFieldDefaults.outlinedTextFieldColors(
@@ -127,9 +172,7 @@ fun LoginView(navController: NavController?, activity: FragmentActivity) {  // <
                     imeAction = ImeAction.Done
                 ),
                 keyboardActions = KeyboardActions(
-                    onDone = {
-                        focusManager.clearFocus()
-                    }
+                    onDone = { focusManager.clearFocus() }
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -145,13 +188,23 @@ fun LoginView(navController: NavController?, activity: FragmentActivity) {  // <
                 textStyle = TextStyle(color = Color.Black)
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                TextButton(onClick = {
+                    showSplashForRecovery = true
+                }) {
+                    Text("¿Olvidaste tu contraseña?", color = Color.White)
+                }
+            }
 
+            Spacer(modifier = Modifier.height(16.dp))
             Button(
                 onClick = {
                     loginUser(context, email, password) { success ->
                         if (success) {
-                            navController?.navigate(AppsView.MenuView.name)
+                            showSplashAfterLogin = true
                         } else {
                             loginResult = "Correo o contraseña incorrectos"
                         }
@@ -166,39 +219,68 @@ fun LoginView(navController: NavController?, activity: FragmentActivity) {  // <
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(
-                onClick = { navController?.navigate(AppsView.RegisterView.name) },
+                onClick = { showSplashForRegister = true },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.White)
             ) {
                 Text("Registrarse", color = Color.Black)
             }
 
-            if (savedEmail != null) {
-                if (biometricos.puedeAutenticarse()) {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Button(
-                        onClick = {
-                            biometricos.mostrarAutenticacion(
-                                alAutenticar = {
-                                    navController?.navigate(AppsView.MenuView.name)
-                                },
-                                alFallar = { error ->
-                                    loginResult = error
-                                }
-                            )
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.White)
-                    ) {
-                        Text("Desbloquear con biometría", color = Color.Black)
-                    }
+            if (savedEmail != null && biometricos.puedeAutenticarse()) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Button(
+                    onClick = {
+                        biometricos.mostrarAutenticacion(
+                            alAutenticar = {
+                                showSplashAfterLogin = true
+                            },
+                            alFallar = { error -> loginResult = error }
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.White)
+                ) {
+                    Text("Desbloquear con biometría", color = Color.Black)
                 }
             }
 
             if (loginResult.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(24.dp))
-                Text(loginResult, color = Color.Black)
+                Text(loginResult, color = Color.White)
             }
         }
     }
+}
+
+@Composable
+fun SplashMini() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0xFF001F3F), Color.Black),
+                    radius = 600f
+                )
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Image(
+                painter = painterResource(id = R.drawable.logosplash),
+                contentDescription = "Logo",
+                modifier = Modifier.size(240.dp)
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+            CircularProgressIndicator(
+                color = Color(0xFF00BFFF),
+                strokeWidth = 3.dp
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "X990", device = "spec:width=360dp,height=640dp,dpi=320")
+@Composable
+fun LoginViewPreview() {
 }

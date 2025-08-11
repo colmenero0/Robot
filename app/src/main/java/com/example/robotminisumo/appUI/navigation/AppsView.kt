@@ -7,6 +7,8 @@ enum class AppsView{
     ManualView,
     MenuView,
     RegisterView,
+    BluetoothDevicesView,
+    RecuperarContraseñaView,
     SplashView;
 
     companion object {
@@ -17,6 +19,8 @@ enum class AppsView{
             LoaderView.name -> LoaderView
             ManualView.name -> ManualView
             MenuView.name ->  MenuView
+            BluetoothDevicesView.name -> BluetoothDevicesView
+            RecuperarContraseñaView.name -> RecuperarContraseñaView
             RegisterView.name -> RegisterView
 
             else -> throw IllegalArgumentException("Route $route is not recognize")

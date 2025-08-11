@@ -12,7 +12,7 @@ fun loginUser(
 ) {
     CoroutineScope(Dispatchers.IO).launch {
         try {
-            val url = URL("http://192.168.0.17/robotminisumo/login.php") // Cambia la IP si es necesario
+            val url = URL("http://172.20.0.177/robotminisumo/login.php")
             val connection = url.openConnection() as HttpURLConnection
             connection.requestMethod = "POST"
             connection.doOutput = true
@@ -22,7 +22,7 @@ fun loginUser(
             connection.outputStream.use { it.write(postData.toByteArray()) }
 
             val response = connection.inputStream.bufferedReader().readText().trim()
-            println("Respuesta login: '$response'") // Para debug
+            println("Respuesta login: '$response'")
 
             withContext(Dispatchers.Main) {
                 if (response == "ok") {

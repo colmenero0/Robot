@@ -31,7 +31,7 @@ fun MenuView(
     val context = LocalContext.current
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
-            painter = painterResource(id = R.drawable.fondo_menu),
+            painter = painterResource(id = R.drawable.menuimagen),
             contentDescription = "Fondo del menú",
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
@@ -54,8 +54,7 @@ fun MenuView(
                     },
                     actions = {
                         IconButton(onClick = {
-                            val intent = Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
-                            context.startActivity(intent)
+                            navController?.navigate(AppsView.BluetoothDevicesView.name)
                         }) {
                             Icon(
                                 imageVector = Icons.Default.Bluetooth,
